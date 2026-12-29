@@ -133,6 +133,7 @@ export class RoundCard extends Phaser.GameObjects.Container {
 
             image.on('pointerout', () => {
                 this.tooltip.hide()
+                this.paintTooltip.hide()
             })
 
             this.add(image)

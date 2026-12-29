@@ -171,6 +171,8 @@ export default class BoosterScene extends Phaser.Scene {
 
         if (card) {
             this.tooltip.hide()
+            this.paintTooltip.hide()
+
             card.destroy()
 
             this.boneheadCards =

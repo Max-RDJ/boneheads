@@ -166,6 +166,7 @@ export default class EnemyBenchSystem {
 
         sprite.on('pointerout', () => {
             this.tooltip.hide()
+            this.paintTooltip.hide()
         })
 
         this.slots[index] = sprite

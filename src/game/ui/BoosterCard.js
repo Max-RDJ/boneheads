@@ -55,6 +55,7 @@ export class BoosterCard extends Phaser.GameObjects.Container {
 
         this.image.on('pointerout', () => {
             this.tooltip.hide()
+            this.paintTooltip.hide()
         })
     }
 
@@ -73,6 +74,7 @@ export class BoosterCard extends Phaser.GameObjects.Container {
 
         this.image.on('pointerout', () => {
             this.tooltip.hide()
+            this.paintTooltip.hide()
         })
     }
 
