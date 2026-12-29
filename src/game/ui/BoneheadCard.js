@@ -33,7 +33,9 @@ export class BoneheadCard extends Phaser.GameObjects.Container {
         scene.add.existing(this)
 
         if (options.showPrice !== false) {
-            this.createPriceText(bonehead)
+            this.createPriceText(
+                options.price ?? bonehead.price
+            )
         }
 
         this.createImage(bonehead)
@@ -122,12 +124,11 @@ export class BoneheadCard extends Phaser.GameObjects.Container {
         this.add(this.image)
     }
 
-    createPriceText(bonehead) {
-
+    createPriceText(price) {
         this.priceText = this.scene.add.text(
             0,
             30,
-            `¢${bonehead.price}`,
+            `¢${price}`,
             UI_STYLES.bodySmall
         ).setOrigin(0.5)
 

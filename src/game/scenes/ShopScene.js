@@ -413,17 +413,19 @@ export default class ShopScene extends Phaser.Scene {
     }))
 )
 
-        const knockedOutBoneheads =
+        const damagedBoneheads =
             playerData.bag.contents.filter(
-                bonehead => bonehead.isDead ||
-                bonehead.currentHp < bonehead.maxHp
+                bonehead =>
+                    !bonehead.isDead &&
+                    bonehead.currentHp > 0 &&
+                    bonehead.currentHp < bonehead.maxHp
             )
 
         const previewBoneheads =
-            knockedOutBoneheads.slice(0, 4)
+            damagedBoneheads.slice(0, 4)
 
         const hasMore =
-            knockedOutBoneheads.length > 4
+            damagedBoneheads.length > 4
 
         const positions = [
             {
@@ -447,6 +449,11 @@ export default class ShopScene extends Phaser.Scene {
         const cardsToShow = hasMore
             ? previewBoneheads.slice(0, 3)
             : previewBoneheads
+
+            console.log('Damaged Boneheads:', damagedBoneheads)
+console.log('Cards to show:', cardsToShow)
+console.log('Repair panel layout:', panelLayout)
+console.log('Repair card positions:', positions)
 
         if (cardsToShow.length > 0) {
             cardsToShow.forEach((bonehead, index) => {
@@ -487,17 +494,20 @@ export default class ShopScene extends Phaser.Scene {
             x,
             y,
             bonehead,
-            (selectedBonehead) => repairBonehead( selectedBonehead, this ),
+            (selectedBonehead) => repairBonehead(selectedBonehead, this),
             this.tooltip,
             this.paintTooltip,
             {
-                showPrice: true
+                showPrice: true,
+                price: Math.ceil(BONEHEAD_DB[bonehead.typeId].price / 2)
             }
         )
 
         card.boneheadId = bonehead.instanceId
 
-        this.repairsPanel.addContent(card)
+        // TEMPORARY TEST: do not add the card to the panel
+        // this.repairsPanel.addContent(card)
+        // May want to restore this if I am able to fix the layout issue with the repair cards in the panel
 
         return card
     }

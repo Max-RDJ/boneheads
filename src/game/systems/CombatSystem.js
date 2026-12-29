@@ -126,11 +126,19 @@ export default class CombatSystem {
         return true
     }
 
-    knockout(sprite) {
+   knockout(sprite) {
         sprite.currentHp = 0
         sprite.isDead = true
 
         this.syncBoneheadStats(sprite)
+
+        const bagIndex = playerData.bag.contents.findIndex(
+            bonehead => bonehead.instanceId === sprite.unit.instanceId
+        )
+
+        if (bagIndex !== -1) {
+            playerData.bag.contents.splice(bagIndex, 1)
+        }
 
         const targets = sprite.roundsRemainingCounter
             ? [sprite, sprite.roundsRemainingCounter]

@@ -1,10 +1,19 @@
-import { playerData } from '../state/playerData.js';
+
+import { playerData } from '../state/playerData.js'
+import { BONEHEAD_DB } from '../data/boneheadDB.js'
 
 export function repairBonehead(bonehead, scene) {
-    const repairCost = 10
+    const purchasePrice = BONEHEAD_DB[bonehead.typeId]?.price
+
+    if (typeof purchasePrice !== 'number') {
+        console.error('Could not find purchase price for:', bonehead.typeId)
+        return
+    }
+
+    const repairCost = Math.ceil(purchasePrice / 2)
 
     if (playerData.coins < repairCost) {
-        this.repairsPanel.errorOverlay?.showMessage(
+        scene.repairsPanel.errorOverlay?.showMessage(
             'You broke, pal?'
         )
         return
@@ -24,9 +33,8 @@ export function repairBonehead(bonehead, scene) {
     bagBonehead.currentGuard = 0
     bagBonehead.isDead = false
 
-    this.refreshCoins()
+    scene.refreshCoins()
 
-    this.repairsPanel.destroy()
-
-    this.createRepairShop()
+    scene.repairsPanel.destroy()
+    scene.createRepairShop()
 }
