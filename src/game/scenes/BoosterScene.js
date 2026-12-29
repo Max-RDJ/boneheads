@@ -108,7 +108,6 @@ export default class BoosterScene extends Phaser.Scene {
     }
 
     getRandomBoneheads(amount) {
-
         const ids = Object.keys(BONEHEAD_DB)
 
         const shuffled = Phaser.Utils.Array.Shuffle(
@@ -121,11 +120,43 @@ export default class BoosterScene extends Phaser.Scene {
     }
 
     addBonehead(bonehead) {
-
         const capacity =
             BAG_SIZES[playerData.bag.size].capacity
 
         if (playerData.bag.contents.length >= capacity) {
+
+            const card = this.boneheadCards.find(
+                card => card.bonehead === bonehead
+            )
+
+            if (card) {
+                const message = this.add.text(
+                    card.x + 10,
+                    card.y - 65,
+                    'Bag full!',
+                    {
+                        fontSize: '14px',
+                        color: '#ff5555',
+                        fontStyle: 'bold',
+                        backgroundColor: '#222222',
+                        padding: {
+                            x: 6,
+                            y: 4
+                        }
+                    }
+                )
+
+                message.setOrigin(0, 0.5)
+
+                this.tweens.add({
+                    targets: message,
+                    alpha: 0,
+                    duration: 2500,
+                    delay: 1000,
+                    onComplete: () => message.destroy()
+                })
+            }
+
             return
         }
 
@@ -134,20 +165,21 @@ export default class BoosterScene extends Phaser.Scene {
             instanceId: generateInstanceId()
         })
 
-        const card =
-            this.boneheadCards.find(
-                card => card.bonehead === bonehead
-            )
+        const card = this.boneheadCards.find(
+            card => card.bonehead === bonehead
+        )
 
         if (card) {
             this.tooltip.hide()
-            this.tooltip.hide()
             card.destroy()
+
+            this.boneheadCards =
+                this.boneheadCards.filter(
+                    existingCard => existingCard !== card
+                )
         }
 
-        if (
-            playerData.bag.contents.length >= capacity
-        ) {
+        if (playerData.bag.contents.length >= capacity) {
             this.skipButton.setText('Return to shop')
         }
     }

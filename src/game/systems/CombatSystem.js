@@ -20,7 +20,7 @@ export default class CombatSystem {
 
         bagBonehead.currentHp = Math.max(0, sprite.currentHp)
         bagBonehead.currentGuard = sprite.currentGuard
-        bagBonehead.isDead = sprite.currentHp <= 0
+        bagBonehead.isDead = bagBonehead.currentHp <= 0
     }
 
     selectUnit(sprite) {
@@ -83,9 +83,9 @@ export default class CombatSystem {
                 0,
                 defender.currentHp - remainingDamage
             )
-
-            this.syncBoneheadStats(defender)
         }
+
+        this.syncBoneheadStats(defender)
 
         attacker.hasActed = true
 
@@ -127,7 +127,10 @@ export default class CombatSystem {
     }
 
     knockout(sprite) {
+        sprite.currentHp = 0
         sprite.isDead = true
+
+        this.syncBoneheadStats(sprite)
 
         const targets = sprite.roundsRemainingCounter
             ? [sprite, sprite.roundsRemainingCounter]

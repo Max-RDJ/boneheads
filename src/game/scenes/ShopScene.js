@@ -403,6 +403,16 @@ export default class ShopScene extends Phaser.Scene {
             }
         )
 
+        console.log(
+    'Boneheads in bag:',
+    playerData.bag.contents.map(bonehead => ({
+        typeId: bonehead.typeId,
+        currentHp: bonehead.currentHp,
+        maxHp: bonehead.maxHp,
+        isDead: bonehead.isDead
+    }))
+)
+
         const knockedOutBoneheads =
             playerData.bag.contents.filter(
                 bonehead => bonehead.isDead ||

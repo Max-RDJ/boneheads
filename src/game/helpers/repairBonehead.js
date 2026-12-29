@@ -1,6 +1,6 @@
 import { playerData } from '../state/playerData.js';
 
-export function repairBonehead(bonehead) {
+export function repairBonehead(bonehead, scene) {
     const repairCost = 10
 
     if (playerData.coins < repairCost) {
