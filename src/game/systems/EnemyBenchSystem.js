@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 
 import { BONEHEAD_DB } from '../data/boneheadDB'
+import { BONEHEAD_COLOURS } from '../data/boneheadColours'
 import { startSpriteBlinking } from '../helpers/startSpriteBlinking'
 import { getCurrentEnemy } from './ProgressSystem'
 import { generateInstanceId } from '../helpers/generateInstanceId'
@@ -14,9 +15,10 @@ const ENEMY_Y = 100
 
 export default class EnemyBenchSystem {
 
-    constructor(scene, tooltip) {
+    constructor(scene, tooltip, paintTooltip) {
         this.scene = scene
         this.tooltip = tooltip
+        this.paintTooltip = paintTooltip
         this.slots = []
         this.slotPositions = []
         this.battleUnits = []
@@ -162,6 +164,24 @@ export default class EnemyBenchSystem {
                 `Attack: ${stats.attack}\nHP: ${sprite.currentHp}/${sprite.maxHp}`,
                 COLOURS[unit.colour]
             )
+
+            const paint = BONEHEAD_COLOURS[unit.colour]
+
+            if (paint?.title && paint?.description) {
+                this.paintTooltip.showNextTo(
+                    this.tooltip,
+                    paint.title,
+                    paint.description,
+                    COLOURS[unit.colour]
+                )
+            } else {
+                this.paintTooltip.hide()
+            }
+        })
+
+        sprite.on('pointerout', () => {
+            this.tooltip.hide()
+            this.paintTooltip.hide()
         })
 
         sprite.on('pointerout', () => {

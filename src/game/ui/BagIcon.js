@@ -34,12 +34,10 @@ export class BagIcon extends Phaser.GameObjects.Container {
 
         this.image.on('pointerout', () => {
             this.tooltip.hide()
-            this.paintTooltip.hide()
         })
 
         this.image.on('pointerdown', () => {
             this.tooltip.hide()
-            this.paintTooltip.hide()
 
             const returnScene =
                 this.gameScene.scene.key
