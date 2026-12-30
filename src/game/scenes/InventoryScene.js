@@ -13,6 +13,7 @@ import { UIButton } from '../ui/uiButton'
 import { UI_STYLES } from '../ui/styles'
 import { PaintModeIndicator } from '../ui/PaintModeIndicator'
 import { PAINT_EFFECTS } from '../data/paintEffects'
+import HealthBarSystem from '../systems/HealthBarSystem'
 
 
 export default class InventoryScene extends Phaser.Scene {
@@ -61,6 +62,15 @@ export default class InventoryScene extends Phaser.Scene {
         this.game.canvas.addEventListener('contextmenu', (event) => {
             event.preventDefault()
         })
+
+        this.healthBarSystem = new HealthBarSystem(this, {
+            showGuard: false,
+            hpOffset: 15
+        })
+
+        this.healthBarSystem.create(
+            this.boneheadSprites
+        )
     }
 
     createOverlay() {
@@ -181,6 +191,8 @@ export default class InventoryScene extends Phaser.Scene {
     }
 
     createBoneheadSection() {
+        this.boneheadSprites = []
+        
         const panel = INVENTORY_LAYOUT.panels.bag[playerData.bag.size]
         
         new Panel(
@@ -233,6 +245,15 @@ export default class InventoryScene extends Phaser.Scene {
                 )
 
                 card.boneheadId = bonehead.instanceId
+                this.boneheadSprites.push({
+                    x: card.x,
+                    y: card.y,
+                    currentHp: bonehead.currentHp,
+                    maxHp: bonehead.maxHp,
+                    isDead: bonehead.isDead,
+                    currentGuard: 0,
+                    maxGuard: 0
+                })
             })
 
         } else {
@@ -325,5 +346,9 @@ export default class InventoryScene extends Phaser.Scene {
     refreshInventory() {
         this.children.removeAll(true)
         this.create()
+    }
+
+    update() {
+        this.healthBarSystem?.update()
     }
 }
