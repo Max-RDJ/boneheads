@@ -141,20 +141,19 @@ export default class PlayerBenchSystem {
 
     setupDragging(sprite) {
         sprite.on('dragstart', () => {
-            if (
-                sprite.isDead ||
-                this.scene.turnSystem.phase !== 'player_deployment'
-            ) {
+            const canDeploy =
+                this.scene.turnSystem.phase === 'player_deployment' ||
+                this.scene.turnSystem.phase === 'player_combat'
+
+            if (sprite.isDead || !canDeploy) {
                 return
             }
 
-            const canDeploy =
+            const canFit =
                 sprite.location === 'battle' ||
-                this.battleUnits.length < MAX_DEPLOYED
+                this.getLivingBattleUnits().length < MAX_DEPLOYED
 
-            this.scene.arena.showBattleZoneHighlight(canDeploy)
-
-            this.cursor = 'grab' // Doesn't work
+            this.scene.arena.showBattleZoneHighlight(canFit)
 
             sprite.setDepth(DEPTH.dragging)
         })
@@ -181,7 +180,7 @@ export default class PlayerBenchSystem {
 
             const canDeploy =
                 alreadyDeployed ||
-                this.battleUnits.length < MAX_DEPLOYED
+                this.getLivingBattleUnits().length < MAX_DEPLOYED
 
             this.scene.arena.showBattleZoneHighlight(canDeploy)
         })
@@ -217,19 +216,26 @@ export default class PlayerBenchSystem {
             return
         }
 
-        if (this.battleUnits.length >= MAX_DEPLOYED) {
+        if (this.getLivingBattleUnits().length >= MAX_DEPLOYED) {
             this.returnToBench(sprite)
             return
         }
 
-        const battleSlot =
-            this.getAvailableBattleSlot()
+        const battleSlot = this.getAvailableBattleSlot()
+
+        if (battleSlot === -1) {
+            this.returnToBench(sprite)
+            return
+        }
 
         sprite.battleSlot = battleSlot
+        sprite.location = 'battle'
+
+        // Newly deployed Boneheads can act immediately.
+        sprite.hasActed = false
+        sprite.isGuarding = false
 
         this.battleUnits.push(sprite)
-
-        sprite.location = 'battle'
 
         this.moveToBattle(sprite)
     }
@@ -249,7 +255,9 @@ export default class PlayerBenchSystem {
 
             const occupied =
                 this.battleUnits.some(
-                    sprite => sprite.battleSlot === i
+                    sprite =>
+                        !sprite.isDead &&
+                        sprite.battleSlot === i
                 )
 
             if (!occupied) {
@@ -258,6 +266,12 @@ export default class PlayerBenchSystem {
         }
 
         return -1
+    }
+
+    getLivingBattleUnits() {
+        return this.battleUnits.filter(
+            sprite => !sprite.isDead
+        )
     }
 
     moveToBattle(sprite) {

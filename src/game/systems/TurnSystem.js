@@ -16,6 +16,7 @@ export default class TurnSystem {
     start() {
         console.log('Player deployment phase')
 
+        this.scene.playerBench.setDeploymentEnabled(true)
         this.enableEndTurnButton()
     }
 
@@ -73,6 +74,9 @@ export default class TurnSystem {
                 sprite.hasActed = false
                 sprite.isGuarding = false
             })
+
+        // Allow the player to deploy additional Boneheads.
+        this.scene.playerBench.setDeploymentEnabled(true)
 
         console.log('Player combat phase')
     }
